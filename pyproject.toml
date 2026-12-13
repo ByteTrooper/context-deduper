@@ -1,0 +1,13 @@
+[project]
+name = "context-deduper"
+version = "0.1.0"
+description = "Remove near-duplicate chunks from retrieved context before prompting: word-shingle Jaccard and containment scoring, kept-order output and a savings report. Standard library only."
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
