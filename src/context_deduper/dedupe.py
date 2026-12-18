@@ -19,6 +19,7 @@ class DroppedChunk:
     reason: str
     score: float
     matched_index: Optional[int]
+    words: int = 0
 
     def to_dict(self) -> dict:
         return {
@@ -26,6 +27,7 @@ class DroppedChunk:
             "reason": self.reason,
             "score": round(self.score, 4),
             "matched_index": self.matched_index,
+            "words": self.words,
         }
 
 
@@ -40,11 +42,10 @@ class DedupeResult:
     mode: str = "jaccard"
     keep: str = "first"
     shingle_size: int = 5
-    dropped_words: List[int] = field(default_factory=list, repr=False)
 
     def report(self) -> dict:
         words_in = sum(word_count(chunk) for chunk in self.kept)
-        words_dropped = sum(self.dropped_words)
+        words_dropped = sum(item.words for item in self.dropped)
         total = words_in + words_dropped
         return {
             "chunks_in": len(self.kept) + len(self.dropped),
@@ -97,16 +98,14 @@ def dedupe(
     kept_indices: List[int] = []
     kept_sets: List[frozenset] = []
     dropped: List[DroppedChunk] = []
-    dropped_words: List[int] = []
 
     for index in order:
         chunk = chunks[index]
         chunk_set = shingles(chunk, shingle_size)
         if not chunk_set:
             dropped.append(
-                DroppedChunk(index=index, reason="empty", score=1.0, matched_index=None)
+                DroppedChunk(index=index, reason="empty", score=1.0, matched_index=None, words=0)
             )
-            dropped_words.append(0)
             continue
 
         best_score = 0.0
@@ -128,9 +127,9 @@ def dedupe(
                     reason=f"near-duplicate of chunk {best_match}",
                     score=best_score,
                     matched_index=best_match,
+                    words=word_count(chunk),
                 )
             )
-            dropped_words.append(word_count(chunk))
             continue
 
         kept_indices.append(index)
@@ -145,7 +144,6 @@ def dedupe(
         mode=mode,
         keep=keep,
         shingle_size=shingle_size,
-        dropped_words=dropped_words,
     )
     return result
 
