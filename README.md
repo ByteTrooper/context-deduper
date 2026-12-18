@@ -88,7 +88,7 @@ before picking a number.
 
 - `dedupe(chunks, threshold=0.8, mode="jaccard", keep="first", shingle_size=5)`
   -> `DedupeResult` with `kept`, `kept_indices`, `dropped`, `report()`
-- `DroppedChunk` — `index`, `reason`, `score`, `matched_index`
+- `DroppedChunk` — `index`, `reason`, `score`, `matched_index`, `words` (the word count that `report()` sums, so a result built by hand still adds up)
 - `shingles(text, size)`, `jaccard(a, b)`, `containment(a, b)`,
   `normalize(text)`, `word_count(text)`, `pairwise_overlaps(chunks)`
 
