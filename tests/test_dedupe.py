@@ -1,6 +1,6 @@
 import unittest
 
-from context_deduper.dedupe import dedupe, pairwise_overlaps
+from context_deduper.dedupe import DedupeResult, DroppedChunk, dedupe, pairwise_overlaps
 
 SMALL = "alpha beta gamma delta epsilon"
 LARGE = "alpha beta gamma delta epsilon zeta eta theta iota kappa"
@@ -155,3 +155,31 @@ class PairwiseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class WordCountTests(unittest.TestCase):
+    def test_dropped_chunk_carries_its_word_count(self):
+        result = dedupe(["one two three four five", "one two three four five"])
+        [dropped] = result.dropped
+        self.assertEqual(dropped.words, 5)
+        self.assertEqual(dropped.to_dict()["words"], 5)
+
+    def test_empty_chunk_counts_zero_words(self):
+        result = dedupe(["", "one two three"])
+        empty = next(item for item in result.dropped if item.reason == "empty")
+        self.assertEqual(empty.words, 0)
+
+    def test_report_from_a_directly_built_result(self):
+        # The public dataclasses can be built without dedupe(); the numbers must
+        # still add up rather than reporting zero words saved.
+        result = DedupeResult(
+            kept=["alpha beta gamma delta epsilon"],
+            kept_indices=[0],
+            dropped=[DroppedChunk(1, "near-duplicate of chunk 0", 1.0, 0, 5)],
+        )
+        report = result.report()
+        self.assertEqual(report["chunks_in"], 2)
+        self.assertEqual(report["words_in"], 10)
+        self.assertEqual(report["words_saved"], 5)
+        self.assertAlmostEqual(report["saved_fraction"], 0.5)
