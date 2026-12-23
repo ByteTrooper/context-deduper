@@ -41,7 +41,15 @@ print(result.report())
 #  'words_out': 122, 'words_saved': 30, 'saved_fraction': 0.197, ...}
 ```
 
-## CLI
+## Install
+
+The package uses a `src/` layout, so `python -m context_deduper` only works once it is on the path. From the repository root:
+
+```bash
+pip install -e .
+```
+
+## Run it
 
 ```bash
 python -m context_deduper demo
