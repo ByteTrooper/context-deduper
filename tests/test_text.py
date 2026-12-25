@@ -76,3 +76,17 @@ class ScoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class ScriptTests(unittest.TestCase):
+    """Words in scripts that use combining marks must stay whole."""
+
+    def test_hindi_words_stay_whole(self):
+        self.assertEqual(normalize("नमस्ते दुनिया"), ["नमस्ते", "दुनिया"])
+
+    def test_telugu_words_stay_whole(self):
+        self.assertEqual(normalize("నమస్కారం ప్రపంచం"), ["నమస్కారం", "ప్రపంచం"])
+
+    def test_ascii_tokens_are_unchanged(self):
+        self.assertEqual(normalize("Hello, world! a_b"), ["hello", "world", "a", "b"])
