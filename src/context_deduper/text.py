@@ -2,19 +2,38 @@
 
 from __future__ import annotations
 
-import re
+import unicodedata
 from typing import FrozenSet, List, Tuple
 
-_WORD = re.compile(r"[a-z0-9]+")
+
+def _is_word_char(char: str) -> bool:
+    """Letters and digits in any script, plus the marks that belong to them.
+
+    A Devanagari or Telugu vowel sign is a combining mark, not a letter, so a
+    plain alphanumeric test would cut "नमस्ते" into pieces. Marks stay with the
+    character they modify, which keeps a word a word.
+    """
+    return char.isalnum() or unicodedata.category(char).startswith("M")
 
 
 def normalize(text: str) -> List[str]:
-    """Lowercase word tokens, punctuation dropped.
+    """Lowercase word tokens in any script, punctuation dropped.
 
     Deliberately simple: no stemming and no stop-word removal, so two chunks
-    that differ only in stop words still score as similar.
+    that differ only in stop words still score as similar. Scripts that write
+    words without spaces (Chinese, Japanese) still need their own tokeniser.
     """
-    return _WORD.findall(text.lower())
+    tokens: List[str] = []
+    current: List[str] = []
+    for char in text.lower():
+        if _is_word_char(char):
+            current.append(char)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tokens
 
 
 def shingles(text: str, size: int = 5) -> FrozenSet[Tuple[str, ...]]:
