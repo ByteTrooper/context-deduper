@@ -69,7 +69,11 @@ def dedupe(
     keep: str = "first",
     shingle_size: int = 5,
 ) -> DedupeResult:
-    """Remove chunks whose overlap with an already-kept chunk is >= threshold.
+    """Remove chunks that share a shingle with a kept chunk and score >= threshold.
+
+    A chunk with no shingle in common with anything kept is kept, whatever the
+    threshold: at 0.0 there is no score to compare, and silently dropping
+    unrelated context is not what this tool is for.
 
     mode="jaccard":    overlap relative to the union (size-sensitive).
     mode="containment": overlap relative to the smaller chunk (catches a short
