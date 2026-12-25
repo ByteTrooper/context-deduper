@@ -203,3 +203,19 @@ class NonLatinTests(unittest.TestCase):
     def test_telugu_and_hindi_chunks_are_kept_apart(self):
         result = dedupe([self.HINDI, self.TELUGU])
         self.assertEqual(result.kept_indices, [0, 1])
+
+
+class HindiDeletionRegressionTests(unittest.TestCase):
+    """The exact input that used to delete every Hindi chunk as 'empty'."""
+
+    HINDI = "नमस्ते दुनिया यह एक परीक्षण है"
+
+    def test_two_hindi_chunks_and_one_english_chunk(self):
+        result = dedupe([self.HINDI, self.HINDI, "hello world this is a test"])
+        self.assertEqual(result.kept_indices, [0, 2])
+        self.assertEqual([d.index for d in result.dropped], [1])
+        self.assertNotIn("empty", [d.reason for d in result.dropped])
+
+    def test_no_chunk_is_ever_dropped_as_empty_for_hindi_text(self):
+        result = dedupe([self.HINDI, "नमस्ते दुनिया यह एक अलग वाक्य है"])
+        self.assertEqual(result.dropped, [])
