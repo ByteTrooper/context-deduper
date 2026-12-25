@@ -183,3 +183,23 @@ class WordCountTests(unittest.TestCase):
         self.assertEqual(report["words_in"], 10)
         self.assertEqual(report["words_saved"], 5)
         self.assertAlmostEqual(report["saved_fraction"], 0.5)
+
+
+
+class NonLatinTests(unittest.TestCase):
+    HINDI = "नमस्ते दुनिया यह एक परीक्षण है"
+    TELUGU = "నమస్కారం ప్రపంచం ఇది ఒక పరీక్ష"
+
+    def test_hindi_chunk_is_not_dropped_as_empty(self):
+        result = dedupe([self.HINDI, "one two three four five six"])
+        self.assertEqual(result.kept_indices, [0, 1])
+        self.assertEqual(result.dropped, [])
+
+    def test_identical_hindi_chunks_are_deduped(self):
+        result = dedupe([self.HINDI, self.HINDI])
+        self.assertEqual(result.kept_indices, [0])
+        self.assertEqual(result.dropped[0].index, 1)
+
+    def test_telugu_and_hindi_chunks_are_kept_apart(self):
+        result = dedupe([self.HINDI, self.TELUGU])
+        self.assertEqual(result.kept_indices, [0, 1])
