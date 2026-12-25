@@ -22,11 +22,16 @@ and stripping punctuation. Two chunks are compared with one of two scores:
   chunk. Catches a short chunk copied out of a long one, which Jaccard
   misses because the sizes differ.
 
-A chunk is dropped when its best score against an already-kept chunk is at or
-above the threshold. `--keep first` (default) keeps the earlier chunk;
-`--keep longest` keeps the longer one and still returns the survivors in the
-original order. Chunks that are empty after normalisation are dropped and
-counted separately.
+A chunk is dropped when it shares at least one shingle with an already-kept
+chunk and its best score against one is at or above the threshold. `--keep
+first` (default) keeps the earlier chunk; `--keep longest` keeps the longer one
+and still returns the survivors in the original order. Chunks that are empty
+after normalisation are dropped and counted separately.
+
+A chunk with nothing in common with anything kept always survives, even at
+`--threshold 0.0`: there is no score to compare, and dropping unrelated
+context because the number was set to zero is not something this tool should
+do quietly.
 
 ## Quickstart
 
@@ -107,9 +112,10 @@ before picking a number.
   ("as described in section 3, ...") scores higher than its meaning deserves.
   There are no embeddings here, by design.
 - **Word shingles only.** No stemming, no stop-word removal and no sentence
-  boundaries. Words are split on any script's letters and digits, so Hindi and
-  Telugu chunks tokenise correctly; languages that write without spaces
-  (Chinese, Japanese) still need their own tokeniser.
+  boundaries. Any script that separates words with spaces is handled: Hindi,
+  Telugu, Arabic, Cyrillic and Latin chunks all tokenise and compare correctly,
+  and a chunk is never dropped for being in the wrong script. Scripts written
+  without spaces (Chinese, Japanese) still need their own tokeniser.
 - **Greedy, order-dependent.** Each chunk is compared with the chunks already
   kept, so `keep="first"` results depend on retrieval order. It is not a
   clustering pass and there is no guarantee of a global optimum.
