@@ -106,9 +106,10 @@ before picking a number.
   words score low and both survive; a chunk that shares boilerplate wording
   ("as described in section 3, ...") scores higher than its meaning deserves.
   There are no embeddings here, by design.
-- **Word shingles only.** No stemming, no stop-word removal, no sentence
-  boundaries, and no handling of languages without spaces (Hindi, Chinese);
-  those need a different tokenisation before this is useful.
+- **Word shingles only.** No stemming, no stop-word removal and no sentence
+  boundaries. Words are split on any script's letters and digits, so Hindi and
+  Telugu chunks tokenise correctly; languages that write without spaces
+  (Chinese, Japanese) still need their own tokeniser.
 - **Greedy, order-dependent.** Each chunk is compared with the chunks already
   kept, so `keep="first"` results depend on retrieval order. It is not a
   clustering pass and there is no guarantee of a global optimum.
